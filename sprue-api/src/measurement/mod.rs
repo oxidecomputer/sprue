@@ -19,6 +19,8 @@ use crate::config::SystemRelease;
 pub enum MeasurementError {
     #[error("existing archive is corrupt")]
     ArchiveCorrput(io::Error),
+    #[error("downloaded release checksum mismatch: expected {expected}, got {actual}")]
+    ChecksumMismatch { expected: String, actual: String },
     #[error("failed to download release")]
     Download(reqwest::Error),
     #[error("failed to extract artifact manifest")]
@@ -178,6 +180,13 @@ async fn fetch_release(
 
     if !valid {
         download_release(release, release_path).await?;
+        let checksum = checksum_release(release_path).await?;
+        if checksum != release.checksum {
+            return Err(MeasurementError::ChecksumMismatch {
+                expected: release.checksum.clone(),
+                actual: checksum,
+            });
+        }
     }
 
     std::fs::File::open(release_path).map_err(MeasurementError::Storage)

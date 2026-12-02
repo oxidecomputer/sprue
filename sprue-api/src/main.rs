@@ -17,9 +17,10 @@ use std::{
 use tap::TapFallible;
 use tracing_appender::non_blocking::{NonBlocking, WorkerGuard};
 use tracing_slog::TracingSlogDrain;
-use tracing_subscriber::EnvFilter;
+use tracing_subscriber::{EnvFilter, Layer, layer::SubscriberExt, util::SubscriberInitExt};
 use uuid::Uuid;
 use v_api::config::{ServerLogFormat, SpecConfig};
+use v_api_telemetry::opentelemetry::VApiOpenTelemetryLayers;
 
 #[derive(Parser, Debug)]
 pub struct ServerCli {
@@ -112,6 +113,7 @@ async fn main() -> anyhow::Result<()> {
 pub fn register_logger(
     log_format: &ServerLogFormat,
     log_directory: Option<&Path>,
+    telemetry_server: Option<&str>,
 ) -> anyhow::Result<WorkerGuard> {
     let (writer, guard) = if let Some(log_directory) = log_directory {
         let file_appender = tracing_appender::rolling::daily(log_directory, "service-store.log");
@@ -120,16 +122,30 @@ pub fn register_logger(
         NonBlocking::new(std::io::stdout())
     };
 
-    let subscriber = tracing_subscriber::fmt()
+    let fmt_layer = tracing_subscriber::fmt::layer()
         .with_file(false)
         .with_line_number(false)
-        .with_env_filter(EnvFilter::from_default_env())
         .with_writer(writer);
-
-    match log_format {
-        ServerLogFormat::Json => subscriber.json().init(),
-        ServerLogFormat::Pretty => subscriber.pretty().init(),
+    let fmt_layer = match log_format {
+        ServerLogFormat::Json => fmt_layer.json().boxed(),
+        ServerLogFormat::Pretty => fmt_layer.pretty().boxed(),
     };
+
+    let (log_layer, trace_layer) = match telemetry_server {
+        Some(endpoint) => {
+            let telemetry = VApiOpenTelemetryLayers::new("sprue", endpoint)
+                .with_version(env!("CARGO_PKG_VERSION"));
+            (Some(telemetry.log_layer()?), Some(telemetry.trace_layer()?))
+        }
+        None => (None, None),
+    };
+
+    tracing_subscriber::registry()
+        .with(EnvFilter::from_default_env())
+        .with(fmt_layer)
+        .with(log_layer)
+        .with(trace_layer)
+        .init();
 
     tracing::info!("Initialized logger");
 
@@ -159,7 +175,20 @@ async fn describe_server(config: SpecConfig) -> Result<(), dropshot::semver::Err
 async fn run_server(config: ServerConfig, node_id: Uuid) -> anyhow::Result<()> {
     let params_base_path = std::env::var("PARAMS_BASE_PATH").map(PathBuf::from).ok();
 
-    let _log_guard = register_logger(&config.log_format, config.log_directory.as_deref())?;
+    let telemetry_server = config
+        .telemetry_server
+        .as_ref()
+        .map(|server| {
+            server
+                .resolve(params_base_path.as_deref())
+                .map(|server| server.expose_secret().to_string())
+        })
+        .transpose()?;
+    let _log_guard = register_logger(
+        &config.log_format,
+        config.log_directory.as_deref(),
+        telemetry_server.as_deref(),
+    )?;
 
     // Construct a shim to pipe slog logs into the global tracing logger
     let slog_logger = {

@@ -65,6 +65,7 @@ uuid = { workspace = true }
 v-api = { workspace = true }
 v-api-param = { workspace = true }
 v-api-permission-derive = { workspace = true }
+v-api-telemetry = { workspace = true }
 v-model = { workspace = true }
 vm-attest = { workspace = true }
 x509-cert = { workspace = true }

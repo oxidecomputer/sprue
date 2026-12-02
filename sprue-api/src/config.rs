@@ -16,6 +16,7 @@ use v_api_param::StringParam;
 pub struct ServerConfig {
     pub log_format: ServerLogFormat,
     pub log_directory: Option<PathBuf>,
+    pub telemetry_server: Option<StringParam>,
     pub port: Option<u16>,
     pub param_base_path: Option<PathBuf>,
     pub initial_mappers: Option<String>,

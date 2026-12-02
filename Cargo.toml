@@ -78,7 +78,7 @@ similar = "2.7.0"
 slog = "2.8.2"
 slog-async = "2.8.0"
 sqlx = { version = "0.8", features = ["chrono", "json", "uuid", "postgres", "runtime-tokio", "tls-rustls-aws-lc-rs", "migrate"] }
-steno = { git = "https://github.com/oxidecomputer/steno" }
+steno = { git = "https://github.com/oxidecomputer/steno", rev = "3edd818157b4c388d852931c2c6748dbfd24fb0e" }
 strum = { version = "0.28.0", features = ["derive"] }
 tap = "1.0.1"
 tarpc = { version = "0.38.0", features = ["serde", "serde-transport-json", "unix"] }
@@ -91,11 +91,11 @@ tracing-appender = "0.2.4"
 tracing-slog = { git = "https://github.com/oxidecomputer/tracing-slog", default-features = false }
 tracing-subscriber = { version = "0.3.22", features = ["env-filter", "json"] }
 uuid = { version = "1", features = ["serde"] }
-v-api = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.6.1" }
-v-api-param = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.6.1" }
-v-api-permission-derive = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.6.1" }
-v-cli-sdk = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.6.1" }
-v-model = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.6.1" }
+v-api = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.0" }
+v-api-param = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.0" }
+v-api-permission-derive = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.0" }
+v-cli-sdk = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.0" }
+v-model = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.0" }
 vm-attest = { git = "https://github.com/oxidecomputer/vm-attest", rev = "ef821ea699c63154b04cbea90861981f92a601c2" }
 lib-vsock = { package = "vsock", version = "0.5.3" }
 x509-cert = "0.2.5"

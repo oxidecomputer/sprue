@@ -179,6 +179,7 @@ pub async fn run_server(
 
     let releases = config.vm_identity.releases;
     let release_storage = config.vm_identity.release_storage;
+    let release_log = logger.new(slog::o!("component" => "release"));
     let server_identity = ServerIdentityContext::new(
         config.vm_identity.organization,
         Certificate::load_pem_chain(config.vm_identity.root_cert_chain.as_bytes())?,
@@ -186,7 +187,7 @@ pub async fn run_server(
             // Retry indefinitely so a transient failure to reach the release
             // repositories does not permanently disable attestation.
             loop {
-                match fetch_measurements(&releases, &release_storage).await {
+                match fetch_measurements(&releases, &release_storage, &release_log).await {
                     Ok(measurements) => break Arc::new(measurements),
                     Err(err) => {
                         tracing::error!(

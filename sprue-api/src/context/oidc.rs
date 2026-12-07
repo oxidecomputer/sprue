@@ -55,6 +55,10 @@ pub struct VmClaims {
     pub aud: String,
     pub sub: TypedUuid<ServerRegistrationId>,
     pub exp: i64,
+    /// The time the token was issued. Tokens issued before this claim was
+    /// added do not carry it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub iat: Option<i64>,
     pub nbf: i64,
     pub jti: Uuid,
     pub svc: TypedUuid<ServiceId>,
@@ -160,12 +164,14 @@ impl OidcContext {
         service: &Service,
         audience: Option<String>,
     ) -> VmClaims {
+        let now = Utc::now().timestamp();
         VmClaims {
             iss: self.issuer.to_string(),
             aud: audience.unwrap_or_else(|| self.issuer.clone()),
             sub: server.id,
-            exp: Utc::now().timestamp() + (self.oidc.token.token_lifetime as i64),
-            nbf: Utc::now().timestamp(),
+            exp: now + i64::from(self.oidc.token.token_lifetime),
+            iat: Some(now),
+            nbf: now,
             jti: Uuid::new_v4(),
             svc: server.service_id,
             svn: service.name.clone(),

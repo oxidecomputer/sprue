@@ -10,7 +10,7 @@ use reqwest::{
 };
 use sprue_sdk::{
     Client,
-    types::{Audience, TypedUuidForServerRegistrationId},
+    types::{Audience, ClaimExtension, TypedUuidForServerRegistrationId},
 };
 use sprue_svc::{SprueError, SprueService};
 use std::{
@@ -166,6 +166,7 @@ impl AuthenticatedClient {
                     platform: self.platform.as_ref(),
                     issuer: &self.server,
                     audience: None,
+                    claim_extensions: &[],
                 })
                 .await
                 .map_err(|err| {
@@ -201,7 +202,11 @@ impl AuthenticatedClient {
     /// Request a token for another audience. These tokens are not used to
     /// talk to sprue, so they are not cached and a new one is requested on
     /// every call.
-    async fn token_for(&self, audience: &Audience) -> Result<String, SprueError> {
+    async fn token_for(
+        &self,
+        audience: &Audience,
+        claim_extensions: &[ClaimExtension],
+    ) -> Result<String, SprueError> {
         let id = self.accepted_id()?;
         let plain = self.unauthenticated()?;
         cmd::get_token(TokenRequest {
@@ -210,6 +215,7 @@ impl AuthenticatedClient {
             platform: self.platform.as_ref(),
             issuer: &self.server,
             audience: Some(audience),
+            claim_extensions,
         })
         .await
         .map_err(|err| {
@@ -369,7 +375,19 @@ impl SprueService for SprueAgent {
     ) -> impl Future<Output = Result<String, SprueError>> {
         async move {
             let audience = external_audience(&self.auth.server, audience)?;
-            self.auth.token_for(&audience).await
+            self.auth.token_for(&audience, &[]).await
+        }
+    }
+
+    fn get_token_with_extensions(
+        self,
+        _context: tarpc::context::Context,
+        audience: String,
+        claim_extensions: Vec<ClaimExtension>,
+    ) -> impl Future<Output = Result<String, SprueError>> {
+        async move {
+            let audience = external_audience(&self.auth.server, audience)?;
+            self.auth.token_for(&audience, &claim_extensions).await
         }
     }
 

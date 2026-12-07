@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 use clap::Parser;
+use sprue_sdk::types::ClaimExtension;
 use sprue_svc::{DEFAULT_SPRUE_SOCKET, SprueServiceClient};
 use std::path::Path;
 use std::{path::PathBuf, sync::Arc};
@@ -49,6 +50,10 @@ enum Commands {
         /// The audience of the token. This must not be the sprue server.
         #[arg(long)]
         audience: String,
+        /// An extra claim to include in the token, such as aws_principal_tags.
+        /// This may be provided more than once.
+        #[arg(long = "claim-extension")]
+        claim_extensions: Vec<ClaimExtension>,
     },
     /// Register and store an arbitrary blob to remote backup storage
     Backup {
@@ -101,11 +106,30 @@ async fn main() -> anyhow::Result<()> {
         .init();
 
     match &args.command {
-        Commands::GetToken { audience } => {
+        Commands::GetToken {
+            audience,
+            claim_extensions,
+        } => {
             let client = svc_client(&socket).await?;
-            let token = client
-                .get_token(context::current(), audience.clone())
-                .await??;
+
+            // A plain token request uses the original method so that it keeps
+            // working against agents that predate claim extensions.
+            let token = match claim_extensions.is_empty() {
+                true => {
+                    client
+                        .get_token(context::current(), audience.clone())
+                        .await??
+                }
+                false => {
+                    client
+                        .get_token_with_extensions(
+                            context::current(),
+                            audience.clone(),
+                            claim_extensions.clone(),
+                        )
+                        .await??
+                }
+            };
             println!("{}", token);
         }
         Commands::Backup { path } => {

@@ -7,7 +7,7 @@
       "url": "https://oxide.computer",
       "email": "augustus@oxidecomputer.com"
     },
-    "version": "0.4.0"
+    "version": "0.4.2"
   },
   "paths": {
     "/.well-known/jwks.json": {
@@ -2305,7 +2305,7 @@
     "/server/{server}/oidc/token": {
       "post": {
         "summary": "Register a request for a server OIDC token.",
-        "description": "The server will be issued a challenge that it must sign and return to prove its identity. The server may request any audience for the token. Without one the token is issued for sprue itself. The audience is recorded on the request.",
+        "description": "The server will be issued a challenge that it must sign and return to prove its identity. The server may request any audience for the token. Without one the token is issued for sprue itself. The server may also opt in to extra claims that third parties require, such as AWS session tags. The values of these claims are always derived by sprue. The audience and the extensions are recorded on the request.",
         "operationId": "register_oidc_token_request",
         "parameters": [
           {
@@ -3825,6 +3825,18 @@
           "checked_in_at"
         ]
       },
+      "ClaimExtension": {
+        "description": "An extra claim that a server may ask to have included in its token. The server only chooses which extensions are included. Sprue derives the value of every extension from data that it holds about the server.",
+        "oneOf": [
+          {
+            "description": "Session tags in the format that AWS STS reads from a web identity token.",
+            "type": "string",
+            "enum": [
+              "aws_principal_tags"
+            ]
+          }
+        ]
+      },
       "CreateDeploymentBody": {
         "type": "object",
         "properties": {
@@ -4678,6 +4690,14 @@
                 "$ref": "#/components/schemas/Audience"
               }
             ]
+          },
+          "claim_extensions": {
+            "description": "The extra claims to include in the issued token. Sprue derives the value of every extra claim itself.",
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClaimExtension"
+            }
           }
         }
       },
@@ -4904,6 +4924,14 @@
             "nullable": true,
             "description": "The audience of the token that this request issues. This is None only for requests that were made before audiences were recorded.",
             "type": "string"
+          },
+          "claim_extensions": {
+            "description": "The claim extensions that the token issued by this request includes.",
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClaimExtension"
+            }
           },
           "created_at": {
             "type": "string",

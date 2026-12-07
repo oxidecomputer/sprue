@@ -10,7 +10,8 @@ use sprue_api::{context::ApiContext, permissions::ApiPermissions};
 use sprue_sdk::{
     Client as SprueClient,
     types::{
-        Attestation, RegistrationChallenge, ServerRegistration, TypedUuidForServerRegistrationId,
+        Attestation, ClaimExtension, RegistrationChallenge, ServerRegistration,
+        TypedUuidForServerRegistrationId,
     },
 };
 use std::{
@@ -247,11 +248,25 @@ impl MockVm {
         registration: &TypedUuidForServerRegistrationId,
         audience: Option<&str>,
     ) -> String {
+        self.token_with_extensions(registration, audience, Vec::new())
+            .await
+    }
+
+    /// Request a token that includes the given claim extensions.
+    pub async fn token_with_extensions(
+        &self,
+        registration: &TypedUuidForServerRegistrationId,
+        audience: Option<&str>,
+        claim_extensions: Vec<ClaimExtension>,
+    ) -> String {
         let request = self
             .client
             .register_oidc_token_request()
             .server(registration.clone())
-            .body_map(|body| body.audience(audience.map(|audience| audience.try_into().unwrap())))
+            .body_map(|body| {
+                body.audience(audience.map(|audience| audience.try_into().unwrap()))
+                    .claim_extensions(claim_extensions)
+            })
             .send()
             .await
             .unwrap()

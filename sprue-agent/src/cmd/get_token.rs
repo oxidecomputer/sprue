@@ -5,7 +5,7 @@
 use anyhow::anyhow;
 use sprue_sdk::{
     Client,
-    types::{Audience, TypedUuidForServerRegistrationId},
+    types::{Audience, ClaimExtension, TypedUuidForServerRegistrationId},
 };
 use vm_attest::QualifyingData;
 
@@ -19,6 +19,8 @@ pub struct TokenRequest<'a> {
     /// The audience of the token. The token is issued for sprue itself when
     /// this is None.
     pub audience: Option<&'a Audience>,
+    /// The extra claims that sprue should include in the token.
+    pub claim_extensions: &'a [ClaimExtension],
 }
 
 pub async fn get_token<'a>(request: TokenRequest<'a>) -> anyhow::Result<String> {
@@ -28,6 +30,7 @@ pub async fn get_token<'a>(request: TokenRequest<'a>) -> anyhow::Result<String> 
         platform,
         issuer,
         audience,
+        claim_extensions,
     } = request;
 
     // Send our id to the server to register a token flow and receive back a nonce to prove
@@ -35,7 +38,10 @@ pub async fn get_token<'a>(request: TokenRequest<'a>) -> anyhow::Result<String> 
     let response = client
         .register_oidc_token_request()
         .server(registration_id.clone())
-        .body_map(|body| body.audience(audience.cloned()))
+        .body_map(|body| {
+            body.audience(audience.cloned())
+                .claim_extensions(claim_extensions.to_vec())
+        })
         .send()
         .await?
         .into_inner();

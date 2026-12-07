@@ -6,8 +6,9 @@ use chrono::Utc;
 use newtype_uuid::TypedUuid;
 use serde::{Deserialize, Serialize};
 use sprue_model::{
-    InvalidTokenRequestStateTransition, ProjectId, ServerRegistration, ServerRegistrationId,
-    ServerRegistrationInstanceId, Service, ServiceId, SiloId, TokenRequest, TokenRequestId,
+    ClaimExtension, ClaimExtensions, InvalidTokenRequestStateTransition, ProjectId,
+    ServerRegistration, ServerRegistrationId, ServerRegistrationInstanceId, Service, ServiceId,
+    SiloId, TokenRequest, TokenRequestId,
     db::NewTokenRequestModel,
     storage::{StorageError, TokenRequestStorage},
 };
@@ -17,10 +18,16 @@ use uuid::Uuid;
 use v_api::response::{OptionalResource, ResourceError, ResourceErrorInner, ResourceResult};
 use v_api_param::ParamResolutionError;
 
-use crate::{config::OidcConfig, schema::Audience};
+use crate::{
+    config::OidcConfig,
+    context::aws::{AwsTagValueError, AwsTags},
+    schema::Audience,
+};
 
 #[derive(Debug, Error)]
 pub enum OidcContextError {
+    #[error("Failed to build AWS tags")]
+    AwsTags(#[from] AwsTagValueError),
     #[error("Failed to decode JWT")]
     DecodeJwt(#[source] jsonwebtoken::errors::Error),
     #[error("Failed to encode JWT")]
@@ -65,6 +72,14 @@ pub struct VmClaims {
     /// The name of the service that the server is registered to.
     pub svn: String,
     pub oxc: OxideVmClaims,
+    /// The session tags that AWS STS reads. These are only included when the
+    /// caller asked for them.
+    #[serde(
+        rename = "https://aws.amazon.com/tags",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub aws_tags: Option<AwsTags>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -95,6 +110,7 @@ impl OidcContext {
         server: ServerRegistration,
         nonce: String,
         audience: Option<Audience>,
+        claim_extensions: ClaimExtensions,
     ) -> ResourceResult<TokenRequest, OidcContextError> {
         Ok(self
             .storage
@@ -109,6 +125,7 @@ impl OidcContext {
                         .map(String::from)
                         .unwrap_or_else(|| self.issuer.clone()),
                 ),
+                claim_extensions,
             })
             .await
             .map_err(ResourceError::InternalError)
@@ -140,6 +157,14 @@ impl OidcContext {
         service: &Service,
         token_request: TokenRequest,
     ) -> ResourceResult<VmClaims, OidcContextError> {
+        let claims = self
+            .create_claims(
+                server,
+                service,
+                token_request.audience,
+                &token_request.claim_extensions,
+            )
+            .map_err(ResourceError::InternalError)?;
         self.storage
             .update_token_request_state(
                 token_request.id,
@@ -153,7 +178,7 @@ impl OidcContext {
             .await
             .map_err(ResourceError::InternalError)
             .inner_err_into()?;
-        Ok(self.create_claims(server, service, token_request.audience))
+        Ok(claims)
     }
 
     // A request without a recorded audience was made before audiences were
@@ -163,9 +188,14 @@ impl OidcContext {
         server: &ServerRegistration,
         service: &Service,
         audience: Option<String>,
-    ) -> VmClaims {
+        claim_extensions: &ClaimExtensions,
+    ) -> Result<VmClaims, OidcContextError> {
         let now = Utc::now().timestamp();
-        VmClaims {
+        let aws_tags = claim_extensions
+            .contains(ClaimExtension::AwsPrincipalTags)
+            .then(|| AwsTags::new(server, service))
+            .transpose()?;
+        Ok(VmClaims {
             iss: self.issuer.to_string(),
             aud: audience.unwrap_or_else(|| self.issuer.clone()),
             sub: server.id,
@@ -180,6 +210,7 @@ impl OidcContext {
                 prj: server.project_id,
                 slo: server.silo_id,
             },
-        }
+            aws_tags,
+        })
     }
 }

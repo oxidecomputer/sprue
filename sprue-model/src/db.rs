@@ -7,9 +7,10 @@ use newtype_uuid::TypedUuid;
 use partial_struct::partial;
 
 use crate::{
-    BlobId, BlobState, DeploymentId, HealthCheckId, IdempotentRequestId, IdempotentRequestState,
-    ProjectId, RegistrationChallengeId, ServerRegistrationId, ServerRegistrationInstanceId,
-    ServerRegistrationState, ServiceId, SiloId, TokenRequestId, TokenRequestState,
+    BlobId, BlobState, ClaimExtensions, DeploymentId, HealthCheckId, IdempotentRequestId,
+    IdempotentRequestState, ProjectId, RegistrationChallengeId, ServerRegistrationId,
+    ServerRegistrationInstanceId, ServerRegistrationState, ServiceId, SiloId, TokenRequestId,
+    TokenRequestState,
 };
 
 #[partial(NewServiceModel)]
@@ -67,6 +68,7 @@ pub struct TokenRequestModel {
     pub nonce: Option<String>,
     pub expires_at: Option<DateTime<Utc>>,
     pub audience: Option<String>,
+    pub claim_extensions: ClaimExtensions,
     #[partial(NewTokenRequestModel(skip))]
     pub state: TokenRequestState,
     #[partial(NewTokenRequestModel(skip))]

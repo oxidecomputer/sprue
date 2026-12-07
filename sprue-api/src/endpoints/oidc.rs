@@ -6,7 +6,7 @@ use dropshot::{HttpError, HttpResponseOk, Path, RequestContext, TypedBody, endpo
 use newtype_uuid::TypedUuid;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use sprue_model::{ServerRegistrationState, TokenRequest, TokenRequestId};
+use sprue_model::{ClaimExtension, ServerRegistrationState, TokenRequest, TokenRequestId};
 use v_api::ApiContext as VApiContext;
 
 use crate::{
@@ -20,13 +20,17 @@ pub struct OidcTokenRequestBody {
     /// The audience of the issued token. The token is issued for sprue itself
     /// when no audience is requested.
     audience: Option<Audience>,
+    /// The extra claims to include in the issued token
+    #[serde(default)]
+    claim_extensions: Vec<ClaimExtension>,
 }
 
 /// Register a request for a server OIDC token.
 ///
 /// The server will be issued a challenge that it must sign and return to prove its identity.
 /// The server may request any audience for the token. Without one the token is issued for
-/// sprue itself. The audience is recorded on the request.
+/// sprue itself. The server may also opt in to extra claims that third parties require, such as
+/// AWS session tags.
 #[endpoint {
     method = POST,
     path = "/server/{server}/oidc/token",
@@ -47,7 +51,7 @@ pub async fn register_oidc_token_request(
 
     let token_request = ctx
         .oidc
-        .register_token_request(server, nonce, body.audience)
+        .register_token_request(server, nonce, body.audience, body.claim_extensions.into())
         .await?;
     Ok(HttpResponseOk(token_request))
 }

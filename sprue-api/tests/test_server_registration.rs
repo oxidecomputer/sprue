@@ -8,7 +8,7 @@ use newtype_uuid::GenericUuid;
 use reqwest::StatusCode;
 use sprue_api::{context::oidc::VmClaims, permissions::ApiPermissions};
 use sprue_sdk::ClientInfo;
-use sprue_sdk::types::{ServerRegistration, ServerRegistrationState, Service};
+use sprue_sdk::types::{ClaimExtension, ServerRegistration, ServerRegistrationState, Service};
 use uuid::Uuid;
 use vm_attest::VmInstanceConf;
 
@@ -352,6 +352,73 @@ async fn test_token_audience_and_service_name() {
         .await
         .unwrap_err();
     assert_eq!(err.status(), Some(StatusCode::UNAUTHORIZED));
+}
+
+/// A token only carries AWS session tags when the server opts in to them. The
+/// values of the tags are taken from the registration of the server.
+#[tokio::test]
+async fn test_token_aws_principal_tags() {
+    let _ = tracing_subscriber::fmt::try_init();
+    let seed = SeededContext::create("token_aws_tags").await.unwrap();
+    let _handle = seed.server().run();
+    let (user, services) = user_with_services(&seed, &["test"]).await;
+    let (vm, registration) = accepted_vm(&seed, &user, &services[0]).await;
+
+    let default = vm.token(&registration.id, Some("sts.amazonaws.com")).await;
+    assert!(claims(&default).aws_tags.is_none());
+    let raw = jsonwebtoken::dangerous::insecure_decode::<serde_json::Value>(&default)
+        .unwrap()
+        .claims;
+    assert!(raw.get("https://aws.amazon.com/tags").is_none());
+
+    let token = vm
+        .token_with_extensions(
+            &registration.id,
+            Some("sts.amazonaws.com"),
+            vec![ClaimExtension::AwsPrincipalTags],
+        )
+        .await;
+    let raw = jsonwebtoken::dangerous::insecure_decode::<serde_json::Value>(&token)
+        .unwrap()
+        .claims;
+    assert_eq!(
+        raw["https://aws.amazon.com/tags"],
+        serde_json::json!({
+            "principal_tags": {
+                "service": ["test"],
+                "service_id": [services[0].id.0.to_string()],
+                "server": [registration.id.0.to_string()],
+                "instance": [registration.instance_id.0.to_string()],
+                "project": [registration.project_id.0.to_string()],
+                "silo": [registration.silo_id.0.to_string()],
+            }
+        })
+    );
+    assert_eq!(raw["aud"], "sts.amazonaws.com");
+}
+
+/// A claim extension that sprue does not know is refused.
+#[tokio::test]
+async fn test_token_unknown_claim_extension() {
+    let _ = tracing_subscriber::fmt::try_init();
+    let seed = SeededContext::create("token_unknown_extension")
+        .await
+        .unwrap();
+    let _handle = seed.server().run();
+    let (user, services) = user_with_services(&seed, &["test"]).await;
+    let (vm, registration) = accepted_vm(&seed, &user, &services[0]).await;
+
+    let response = reqwest::Client::new()
+        .post(format!(
+            "{}/server/{}/oidc/token",
+            vm.client.baseurl(),
+            registration.id.0
+        ))
+        .json(&serde_json::json!({ "claim_extensions": ["custom_tags"] }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
 }
 
 /// An audience that is empty or holds whitespace is refused.

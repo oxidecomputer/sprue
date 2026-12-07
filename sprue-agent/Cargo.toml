@@ -30,6 +30,7 @@ rand = { workspace = true }
 reqwest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+sprue-agent-client = { path = "../sprue-agent-client" }
 sprue-sdk = { path = "../sprue-sdk"}
 tarpc = { workspace = true }
 thiserror = { workspace = true }

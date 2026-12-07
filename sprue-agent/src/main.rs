@@ -3,8 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 use clap::Parser;
-use sprue_sdk::types::ClaimExtension;
-use sprue_svc::{DEFAULT_SPRUE_SOCKET, SprueServiceClient};
+use sprue_svc::{ClaimExtension, DEFAULT_SPRUE_SOCKET, SprueAgent, SprueServiceClient};
 use std::path::Path;
 use std::{path::PathBuf, sync::Arc};
 use tarpc::context;
@@ -110,26 +109,9 @@ async fn main() -> anyhow::Result<()> {
             audience,
             claim_extensions,
         } => {
-            let client = svc_client(&socket).await?;
-
-            // A plain token request uses the original method so that it keeps
-            // working against agents that predate claim extensions.
-            let token = match claim_extensions.is_empty() {
-                true => {
-                    client
-                        .get_token(context::current(), audience.clone())
-                        .await??
-                }
-                false => {
-                    client
-                        .get_token_with_extensions(
-                            context::current(),
-                            audience.clone(),
-                            claim_extensions.clone(),
-                        )
-                        .await??
-                }
-            };
+            let token = SprueAgent::new(socket)
+                .token_with_extensions(audience, claim_extensions)
+                .await?;
             println!("{}", token);
         }
         Commands::Backup { path } => {

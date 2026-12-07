@@ -1,5 +1,5 @@
 [workspace]
-members = ["sprue-agent", "sprue-api", "sprue-cli", "sprue-model", "sprue-sdk", "xtask"]
+members = ["sprue-agent", "sprue-agent-client", "sprue-api", "sprue-cli", "sprue-model", "sprue-sdk", "xtask"]
 resolver = "2"
 
 [workspace.package]

@@ -5,8 +5,9 @@
 use anyhow::anyhow;
 use sprue_sdk::{
     Client,
-    types::{Audience, ClaimExtension, TypedUuidForServerRegistrationId},
+    types::{Audience, ClaimExtension as SdkClaimExtension, TypedUuidForServerRegistrationId},
 };
+use sprue_svc::ClaimExtension;
 use vm_attest::QualifyingData;
 
 use crate::{oidc::validate_jwt, platform::Platform};
@@ -21,6 +22,14 @@ pub struct TokenRequest<'a> {
     pub audience: Option<&'a Audience>,
     /// The extra claims that sprue should include in the token.
     pub claim_extensions: &'a [ClaimExtension],
+}
+
+/// Convert an extension from the agent RPC into the matching extension of the
+/// sprue API.
+fn sdk_extension(extension: ClaimExtension) -> SdkClaimExtension {
+    match extension {
+        ClaimExtension::AwsPrincipalTags => SdkClaimExtension::AwsPrincipalTags,
+    }
 }
 
 pub async fn get_token<'a>(request: TokenRequest<'a>) -> anyhow::Result<String> {
@@ -39,8 +48,12 @@ pub async fn get_token<'a>(request: TokenRequest<'a>) -> anyhow::Result<String> 
         .register_oidc_token_request()
         .server(registration_id.clone())
         .body_map(|body| {
-            body.audience(audience.cloned())
-                .claim_extensions(claim_extensions.to_vec())
+            body.audience(audience.cloned()).claim_extensions(
+                claim_extensions
+                    .iter()
+                    .map(|extension| sdk_extension(*extension))
+                    .collect::<Vec<_>>(),
+            )
         })
         .send()
         .await?

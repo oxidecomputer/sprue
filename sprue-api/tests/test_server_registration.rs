@@ -333,6 +333,7 @@ async fn test_token_audience_and_service_name() {
     assert_eq!(default.aud, default.iss);
     assert_eq!(default.svn, "test");
     assert_eq!(*default.svc.as_untyped_uuid(), services[0].id.0);
+    assert_eq!(default.iat, Some(default.nbf));
 
     let audience = "https://relying-party.example.com";
     let token = vm.token(&registration.id, Some(audience)).await;

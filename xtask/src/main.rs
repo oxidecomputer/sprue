@@ -4,7 +4,7 @@
 
 use clap::{Parser, ValueEnum};
 use newline_converter::dos2unix;
-use progenitor::{GenerationSettings, Generator, TagStyle};
+use progenitor::{GenerationSettings, Generator, TagStyle, typespace::TypespaceTrait};
 use regex::Regex;
 use rustfmt_wrapper::config::Edition;
 use semver::{Prerelease, Version};
@@ -120,12 +120,14 @@ fn generate(check: bool, verbose: bool) -> Result<(), String> {
 
     let file = File::open(spec_path).unwrap();
     let spec = serde_json::from_reader(file).unwrap();
-    let mut generator = Generator::new(
+    let generator = Generator::build(
         GenerationSettings::default()
             .with_interface(progenitor::InterfaceStyle::Builder)
             .with_tag(TagStyle::Separate)
-            .with_derive("schemars::JsonSchema"),
-    );
+            .map_typespace_settings(|s| s.with_required_trait(TypespaceTrait::JsonSchema)),
+        &spec,
+    )
+    .unwrap();
 
     let mut result = Ok(());
 
@@ -136,7 +138,7 @@ fn generate(check: bool, verbose: bool) -> Result<(), String> {
     print!("generating sdk ... ");
     std::io::stdout().flush().unwrap();
 
-    let code = generator.generate_tokens(&spec).unwrap().to_string();
+    let code = generator.generate_sdk().into_stream().to_string();
     let contents = format_code(code);
 
     let mut out_path = root_path.clone();
@@ -168,7 +170,10 @@ fn generate(check: bool, verbose: bool) -> Result<(), String> {
     // CLI
     print!("generating cli ... ");
     std::io::stdout().flush().unwrap();
-    let code = generator.cli(&spec, "sprue_sdk").unwrap().to_string();
+    let code = generator
+        .generate_cli("sprue_sdk")
+        .into_stream()
+        .to_string();
     let contents = format_code(format!("{}\n\n{}", "use sprue_sdk::*;", code));
 
     let mut out_path = root_path;

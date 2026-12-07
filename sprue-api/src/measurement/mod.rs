@@ -166,8 +166,18 @@ async fn checksum_release(path: &Path) -> Result<String, MeasurementError> {
         let mut reader =
             BufReader::new(std::fs::File::open(&path).map_err(MeasurementError::ArchiveCorrput)?);
         let mut hasher = Sha256::new();
-        io::copy(&mut reader, &mut hasher).map_err(MeasurementError::ArchiveCorrput)?;
-        Ok(format!("{:x}", hasher.finalize()))
+        // sha2 0.11 no longer implements io::Write
+        let mut buf = [0u8; 64 * 1024];
+        loop {
+            let n = reader
+                .read(&mut buf)
+                .map_err(MeasurementError::ArchiveCorrput)?;
+            if n == 0 {
+                break;
+            }
+            hasher.update(&buf[..n]);
+        }
+        Ok(hex::encode(hasher.finalize()))
     })
     .await
     .expect("checksum task should not panic")

@@ -361,4 +361,12 @@ impl ProgenitorCliConfig for Context {
         T: schemars::JsonSchema + serde::Serialize + std::fmt::Debug,
     {
     }
+
+    fn json_body_schema<T>(&self)
+    where
+        T: schemars::JsonSchema + serde::Serialize + std::fmt::Debug,
+    {
+        let schema = schemars::schema_for!(T);
+        println!("{}", serde_json::to_string_pretty(&schema).unwrap());
+    }
 }

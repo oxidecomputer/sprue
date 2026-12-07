@@ -791,6 +791,63 @@ pub mod types {
         }
     }
 
+    /// An extra claim that a server may ask to have included in its token. The
+    /// server only chooses which extensions are included. Sprue derives the
+    /// value of every extension from data that it holds about the server.
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
+    )]
+    pub enum ClaimExtension {
+        /// Session tags in the format that AWS STS reads from a web identity
+        /// token.
+        #[serde(rename = "aws_principal_tags")]
+        AwsPrincipalTags,
+    }
+
+    impl ::std::fmt::Display for ClaimExtension {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::AwsPrincipalTags => f.write_str("aws_principal_tags"),
+            }
+        }
+    }
+
+    impl ::std::str::FromStr for ClaimExtension {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "aws_principal_tags" => Ok(Self::AwsPrincipalTags),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for ClaimExtension {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for ClaimExtension {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     /// `CreateDeploymentBody`
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
@@ -1738,6 +1795,10 @@ pub mod types {
         /// itself when no audience is requested.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub audience: ::std::option::Option<Audience>,
+        /// The extra claims to include in the issued token. Sprue derives the
+        /// value of every extra claim itself.
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub claim_extensions: ::std::vec::Vec<ClaimExtension>,
     }
 
     impl OidcTokenRequestBody {
@@ -2163,6 +2224,9 @@ pub mod types {
         /// only for requests that were made before audiences were recorded.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub audience: ::std::option::Option<::std::string::String>,
+        /// The claim extensions that the token issued by this request includes.
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub claim_extensions: ::std::vec::Vec<ClaimExtension>,
         pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
@@ -7997,12 +8061,17 @@ pub mod types {
                 ::std::option::Option<super::Audience>,
                 ::std::string::String,
             >,
+            claim_extensions: ::std::result::Result<
+                ::std::vec::Vec<super::ClaimExtension>,
+                ::std::string::String,
+            >,
         }
 
         impl ::std::default::Default for OidcTokenRequestBody {
             fn default() -> Self {
                 Self {
                     audience: Ok(Default::default()),
+                    claim_extensions: Ok(Default::default()),
                 }
             }
         }
@@ -8018,6 +8087,16 @@ pub mod types {
                     .map_err(|e| format!("error converting supplied value for audience: {e}"));
                 self
             }
+            pub fn claim_extensions<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::ClaimExtension>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.claim_extensions = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for claim_extensions: {e}")
+                });
+                self
+            }
         }
 
         impl ::std::convert::TryFrom<OidcTokenRequestBody> for super::OidcTokenRequestBody {
@@ -8027,6 +8106,7 @@ pub mod types {
             ) -> ::std::result::Result<Self, super::error::ConversionError> {
                 Ok(Self {
                     audience: value.audience?,
+                    claim_extensions: value.claim_extensions?,
                 })
             }
         }
@@ -8035,6 +8115,7 @@ pub mod types {
             fn from(value: super::OidcTokenRequestBody) -> Self {
                 Self {
                     audience: Ok(value.audience),
+                    claim_extensions: Ok(value.claim_extensions),
                 }
             }
         }
@@ -8694,6 +8775,10 @@ pub mod types {
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
             >,
+            claim_extensions: ::std::result::Result<
+                ::std::vec::Vec<super::ClaimExtension>,
+                ::std::string::String,
+            >,
             created_at: ::std::result::Result<
                 ::chrono::DateTime<::chrono::offset::Utc>,
                 ::std::string::String,
@@ -8722,6 +8807,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     audience: Ok(Default::default()),
+                    claim_extensions: Ok(Default::default()),
                     created_at: Err("no value supplied for created_at".to_string()),
                     expires_at: Ok(Default::default()),
                     id: Err("no value supplied for id".to_string()),
@@ -8744,6 +8830,16 @@ pub mod types {
                 self.audience = value
                     .try_into()
                     .map_err(|e| format!("error converting supplied value for audience: {e}"));
+                self
+            }
+            pub fn claim_extensions<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::ClaimExtension>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.claim_extensions = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for claim_extensions: {e}")
+                });
                 self
             }
             pub fn created_at<T>(mut self, value: T) -> Self
@@ -8827,6 +8923,7 @@ pub mod types {
             ) -> ::std::result::Result<Self, super::error::ConversionError> {
                 Ok(Self {
                     audience: value.audience?,
+                    claim_extensions: value.claim_extensions?,
                     created_at: value.created_at?,
                     expires_at: value.expires_at?,
                     id: value.id?,
@@ -8842,6 +8939,7 @@ pub mod types {
             fn from(value: super::TokenRequest) -> Self {
                 Self {
                     audience: Ok(value.audience),
+                    claim_extensions: Ok(value.claim_extensions),
                     created_at: Ok(value.created_at),
                     expires_at: Ok(value.expires_at),
                     id: Ok(value.id),
@@ -8899,7 +8997,7 @@ pub mod types {
 ///
 /// Shared Oxide VM support services
 ///
-/// Version: 0.4.0
+/// Version: 0.4.2
 pub struct Client {
     pub(crate) baseurl: String,
     pub(crate) client: reqwest::Client,
@@ -8943,7 +9041,7 @@ impl Client {
 
 impl ClientInfo<()> for Client {
     fn api_version() -> &'static str {
-        "0.4.0"
+        "0.4.2"
     }
 
     fn baseurl(&self) -> &str {
@@ -9885,8 +9983,10 @@ impl Client {
     ///
     /// The server will be issued a challenge that it must sign and return to
     /// prove its identity. The server may request any audience for the token.
-    /// Without one the token is issued for sprue itself. The audience is
-    /// recorded on the request.
+    /// Without one the token is issued for sprue itself. The server may also
+    /// opt in to extra claims that third parties require, such as AWS session
+    /// tags. The values of these claims are always derived by sprue. The
+    /// audience and the extensions are recorded on the request.
     ///
     /// Sends a `POST` request to `/server/{server}/oidc/token`
     ///

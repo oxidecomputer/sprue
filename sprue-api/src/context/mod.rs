@@ -34,6 +34,7 @@ use crate::{
     sagas::SprueSaga,
 };
 
+pub mod aws;
 pub mod blob;
 pub mod idempotency;
 pub mod oidc;

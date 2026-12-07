@@ -350,6 +350,36 @@ impl ServerRegistrationState {
     }
 }
 
+/// An extra claim that a server may ask to have included in its token. The
+/// server only chooses which extensions are included. Sprue derives the value
+/// of every extension from data that it holds about the server.
+#[derive(Debug, Copy, Clone, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ClaimExtension {
+    /// Session tags in the format that AWS STS reads from a web identity
+    /// token.
+    AwsPrincipalTags,
+}
+
+/// The claim extensions that were requested for a token.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]
+#[serde(transparent)]
+pub struct ClaimExtensions(Vec<ClaimExtension>);
+
+impl_sqlx_jsonb!(ClaimExtensions);
+
+impl ClaimExtensions {
+    pub fn contains(&self, extension: ClaimExtension) -> bool {
+        self.0.contains(&extension)
+    }
+}
+
+impl From<Vec<ClaimExtension>> for ClaimExtensions {
+    fn from(extensions: Vec<ClaimExtension>) -> Self {
+        Self(extensions)
+    }
+}
+
 #[derive(Debug, Copy, Clone, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]
 pub enum TokenRequestState {
     Pending,
@@ -414,6 +444,9 @@ pub struct TokenRequest {
     /// The audience of the token that this request issues. This is None only
     /// for requests that were made before audiences were recorded.
     pub audience: Option<String>,
+    /// The claim extensions that the token issued by this request includes.
+    #[serde(default)]
+    pub claim_extensions: ClaimExtensions,
     pub state: TokenRequestState,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -427,6 +460,7 @@ impl From<TokenRequestModel> for TokenRequest {
             nonce: model.nonce,
             expires_at: model.expires_at,
             audience: model.audience,
+            claim_extensions: model.claim_extensions,
             state: model.state,
             created_at: model.created_at,
             updated_at: model.updated_at,

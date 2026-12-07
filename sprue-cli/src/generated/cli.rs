@@ -1465,7 +1465,9 @@ impl<T: CliConfig> Cli<T> {
                 "Register a request for a server OIDC token.\n\nThe server will be issued a \
                  challenge that it must sign and return to prove its identity. The server may \
                  request any audience for the token. Without one the token is issued for sprue \
-                 itself. The audience is recorded on the request.",
+                 itself. The server may also opt in to extra claims that third parties require, \
+                 such as AWS session tags. The values of these claims are always derived by \
+                 sprue. The audience and the extensions are recorded on the request.",
             )
     }
 

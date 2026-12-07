@@ -2,15 +2,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-use dice_verifier::{Corim, ReferenceMeasurements, ReferenceMeasurementsError};
-use futures::stream::{FuturesUnordered, StreamExt};
-use regex::bytes::Regex;
+use dice_verifier::{Corim, CorimError, ReferenceMeasurements, ReferenceMeasurementsError};
+use futures::{
+    TryStreamExt,
+    stream::{self, StreamExt},
+};
+use slog::Logger;
 use std::{
     io::{self, BufReader, Read, Seek, Write},
     path::Path,
 };
 use thiserror::Error;
 use tracing::instrument;
+use tufaceous::{ExpirationEnforcement, Repository, RepositoryLoader};
+use tufaceous_artifact::{Artifact, KnownArtifactTags};
 use zip::ZipArchive;
 
 use crate::config::SystemRelease;
@@ -23,12 +28,18 @@ pub enum MeasurementError {
     ChecksumMismatch { expected: String, actual: String },
     #[error("failed to download release")]
     Download(reqwest::Error),
-    #[error("failed to extract artifact manifest")]
-    MissingManifest,
-    #[error("manifest references missing measurement")]
-    MissingMeasurement,
+    #[error("failed to load release repository")]
+    LoadRepository(tufaceous::error::Error),
+    #[error("release repository does not contain a root role")]
+    MissingRoot,
     #[error("failed to open archive")]
     OpenArchive(zip::result::ZipError),
+    #[error("failed to parse measurement corpus")]
+    ParseCorim(CorimError),
+    #[error("failed to read measurement corpus")]
+    ReadCorpus(tufaceous::error::Error),
+    #[error("failed to read archive entry")]
+    ReadEntry(io::Error),
     #[error("failed to parse reference measurements")]
     ReferenceMeasurements(ReferenceMeasurementsError),
     #[error("failed to store release")]
@@ -78,58 +89,69 @@ async fn download_release(
     Ok(())
 }
 
-fn extract_corim<R: Read + Seek>(
-    archive: &mut ZipArchive<R>,
-) -> Result<Vec<Corim>, MeasurementError> {
-    let manifest_pattern =
-        Regex::new("repo/targets/[0-9a-f]*.artifacts.json").expect("Known valid regex");
-    let manifest_name = archive
+/// Read the newest root role stored in a release archive. Omicron releases do
+/// not yet have an external trust root. We instead rely on release checksums
+/// to ensure our on disk copy is the same as what we expect. We use the
+/// internaly stored root both to verify consistency, but also as a structural
+/// bit for once we have actual external roots.
+fn repository_root<R: Read + Seek>(reader: R) -> Result<Vec<u8>, MeasurementError> {
+    let mut archive = ZipArchive::new(reader).map_err(MeasurementError::OpenArchive)?;
+    let name = archive
         .file_names()
         .filter_map(Result::ok)
-        .find(|name| manifest_pattern.is_match(name.as_bytes()))
-        .map(|name| name.into_owned())
-        .ok_or(MeasurementError::MissingManifest)?;
-    tracing::trace!(?manifest_name, "Extracting manifest name");
-    let manifest = {
-        let mut data = Vec::new();
-        archive
-            .by_name(&manifest_name)
-            .expect("Known valid file name")
-            .read_to_end(&mut data)
-            .unwrap();
-        String::from_utf8_lossy(&data).into_owned()
-    };
-
-    let corpus_pattern = Regex::new("measurement_corpus-(?:staging|production)-corim.*?.tar.gz")
-        .expect("Known valid regex");
-    let corpus_files = corpus_pattern
-        .find_iter(manifest.as_bytes())
-        .map(|m| String::from_utf8_lossy(m.as_bytes()))
-        .collect::<Vec<_>>();
-    tracing::trace!(?corpus_files, "Extracting corpus file locations");
-
-    let measurements = corpus_files
-        .iter()
-        .map(|name| {
-            let mut data = Vec::new();
-            let full_file_name = {
-                let full_file_name = archive
-                    .file_names()
-                    .filter_map(Result::ok)
-                    .find(|f| f.ends_with(name.as_ref()))
-                    .ok_or(MeasurementError::MissingMeasurement)?;
-                full_file_name.into_owned()
-            };
-            archive
-                .by_name(&full_file_name)
-                .expect("Known valid file name")
-                .read_to_end(&mut data)
-                .expect("Read data from known file");
-            Ok(Corim::from_bytes(&data).unwrap())
+        .filter_map(|name| {
+            name.strip_prefix("repo/metadata/")
+                .and_then(|name| name.strip_suffix(".root.json"))
+                .and_then(|version| version.parse::<u64>().ok())
+                .map(|version| (version, name.to_string()))
         })
-        .collect::<Result<Vec<_>, MeasurementError>>()?;
+        .max_by_key(|(version, _)| *version)
+        .map(|(_, name)| name)
+        .ok_or(MeasurementError::MissingRoot)?;
 
-    Ok(measurements)
+    let mut root = Vec::new();
+    archive
+        .by_name(&name)
+        .map_err(MeasurementError::OpenArchive)?
+        .read_to_end(&mut root)
+        .map_err(MeasurementError::ReadEntry)?;
+    Ok(root)
+}
+
+/// Build a loader for a release repository that trusts the given root. Old
+/// releases are pinned on purpose, so expired metadata is still accepted.
+fn release_loader(root: Vec<u8>) -> RepositoryLoader {
+    RepositoryLoader::new()
+        .trust_root(root)
+        .expiration_enforcement(ExpirationEnforcement::Unsafe)
+        .v1_compatibility(true)
+}
+
+/// Read and parse every measurement corpus in a loaded release repository.
+async fn extract_corim(repo: &Repository) -> Result<Vec<Corim>, MeasurementError> {
+    let corpora = repo
+        .artifacts()
+        .get_all(&KnownArtifactTags::MeasurementCorpus);
+    tracing::trace!(count = corpora.len(), "Extracting measurement corpora");
+
+    stream::iter(corpora)
+        .then(|artifact| read_corim(repo, artifact))
+        .try_collect()
+        .await
+}
+
+async fn read_corim(repo: &Repository, artifact: &Artifact) -> Result<Corim, MeasurementError> {
+    let data = repo
+        .read_artifact(artifact)
+        .await
+        .map_err(MeasurementError::ReadCorpus)?
+        .try_fold(Vec::new(), |mut data, chunk| async move {
+            data.extend_from_slice(&chunk);
+            Ok(data)
+        })
+        .await
+        .map_err(MeasurementError::ReadCorpus)?;
+    Corim::from_bytes(&data).map_err(MeasurementError::ParseCorim)
 }
 
 /// Computes the SHA-256 of the archive at `path` by streaming it through a
@@ -197,182 +219,130 @@ async fn fetch_release(
 async fn parse_release(
     release: &SystemRelease,
     release_path: &Path,
+    log: &Logger,
 ) -> Result<Vec<Corim>, MeasurementError> {
     let file = fetch_release(release, release_path).await?;
-    let mut archive =
-        ZipArchive::new(BufReader::new(file)).map_err(MeasurementError::OpenArchive)?;
-    let measurements = extract_corim(&mut archive)?;
-    Ok(measurements)
+    let root = {
+        let file = file.try_clone().map_err(MeasurementError::Storage)?;
+        tokio::task::spawn_blocking(move || repository_root(BufReader::new(file)))
+            .await
+            .expect("root reading task should not panic")?
+    };
+    let repo = release_loader(root)
+        .load_zip_file(file, None, log)
+        .await
+        .map_err(MeasurementError::LoadRepository)?;
+    extract_corim(&repo).await
 }
-
-/// Maximum number of releases to fetch and parse concurrently.
-const MAX_CONCURRENT_RELEASES: usize = 3;
 
 async fn fetch_and_parse(
     release: &SystemRelease,
     release_storage: &Path,
+    log: &Logger,
 ) -> Result<Vec<Corim>, MeasurementError> {
     let release_path = release_storage.join(&release.version);
-    parse_release(release, &release_path).await
+    parse_release(release, &release_path, log).await
 }
 
 pub async fn fetch_measurements(
     releases: &[SystemRelease],
     release_storage: &Path,
+    log: &Logger,
 ) -> Result<ReferenceMeasurements, MeasurementError> {
-    let mut remaining = releases.iter();
-    let mut in_flight = FuturesUnordered::new();
-
-    // Prime the pool up to the concurrency limit.
-    for release in remaining.by_ref().take(MAX_CONCURRENT_RELEASES) {
-        in_flight.push(fetch_and_parse(release, release_storage));
-    }
-
-    let mut measurements = Vec::new();
-    // As each release finishes, record its measurements and start the next one
-    // so that up to MAX_CONCURRENT_RELEASES are always in progress.
-    while let Some(result) = in_flight.next().await {
-        measurements.extend(result?);
-        if let Some(release) = remaining.next() {
-            in_flight.push(fetch_and_parse(release, release_storage));
-        }
-    }
+    // Releases are loaded one at a time. Loading a v1 release unpacks large
+    // artifacts into temporary files, so loading serially keeps the disk
+    // space in use to a single release.
+    let measurements = stream::iter(releases)
+        .then(|release| fetch_and_parse(release, release_storage, log))
+        .try_fold(Vec::new(), |mut measurements, corims| async move {
+            measurements.extend(corims);
+            Ok(measurements)
+        })
+        .await?;
 
     tracing::trace!(
         count = measurements.len(),
         "Retrieved reference measurements"
     );
-    Ok(TryFrom::<&[Corim]>::try_from(&measurements)
-        .map_err(MeasurementError::ReferenceMeasurements)?)
+    TryFrom::<&[Corim]>::try_from(&measurements).map_err(MeasurementError::ReferenceMeasurements)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rats_corim::CorimBuilder;
     use std::io::Cursor;
-    use zip::write::SimpleFileOptions;
 
-    const MANIFEST: &str = "repo/targets/0123456789abcdef.artifacts.json";
-    const STAGING: &str = "measurement_corpus-staging-corim-all-sp-v1.0.67-1.0.67.tar.gz";
-    const PRODUCTION: &str =
-        "measurement_corpus-production-corim-oxide-rot-1-v1.0.38-1.0.38.tar.gz";
+    const V1_RELEASE: &[u8] = include_bytes!("../../test-data/release/tufaceous-v1.zip");
+    const V2_RELEASE: &[u8] = include_bytes!("../../test-data/release/tufaceous-v2.zip");
 
-    fn corim(id: &str) -> Vec<u8> {
-        let mut builder = CorimBuilder::new();
-        builder.id(id.to_string());
-        builder.vendor("test-vendor".to_string());
-        builder.tag_id("test-tag".to_string());
-        builder.version("1.0.0".to_string());
-        builder.add_hash("test-measurement".to_string(), 1, vec![0xab; 32]);
-        builder
-            .build()
-            .expect("Valid corim")
-            .to_vec()
-            .expect("Serializable corim")
+    fn log() -> Logger {
+        Logger::root(slog::Discard, slog::o!())
     }
 
-    /// Builds a manifest listing `targets`, in the shape the TUF repository
-    /// uses: each entry references a target by its hash-prefixed file name.
-    fn manifest(targets: &[&str]) -> Vec<u8> {
-        let artifacts = targets
-            .iter()
-            .map(|target| format!(r#"{{"name":"corpus","target":"{}"}}"#, target_name(target)))
-            .collect::<Vec<_>>()
-            .join(",");
-        format!(r#"{{"artifacts":[{artifacts}]}}"#).into_bytes()
+    async fn load(archive: &'static [u8]) -> Repository {
+        let root = repository_root(Cursor::new(archive)).expect("Read root");
+        release_loader(root)
+            .load_zip_buffer(archive, &log())
+            .await
+            .expect("Loaded repository")
     }
 
-    fn target_name(name: &str) -> String {
-        format!("{}.{name}", "0".repeat(64))
+    fn ids(measurements: &[Corim]) -> Vec<&str> {
+        measurements.iter().map(|c| c.id.as_str()).collect()
     }
 
-    fn archive(entries: Vec<(String, Vec<u8>)>) -> ZipArchive<Cursor<Vec<u8>>> {
+    /// The fixture is a real repository built by `tufaceous assemble` at
+    /// tufaceous commit a7d440f, which is the last v1 release of the format. It
+    /// holds the `corim-all-sp-v1.0.55.cbor` corpus from the tufaceous test
+    /// data, named the way release tooling names a staging corpus.
+    #[tokio::test]
+    async fn extracts_corpora_from_a_v1_repository() {
+        let measurements = extract_corim(&load(V1_RELEASE).await)
+            .await
+            .expect("Extracted measurements");
+        assert_eq!(ids(&measurements), vec!["corim-all-sp-v1.0.55"]);
+    }
+
+    /// The fixture is a real repository built by `tufaceous build` at
+    /// tufaceous commit b77fe3e with the same corpus as the v1 fixture.
+    #[tokio::test]
+    async fn extracts_corpora_from_a_v2_repository() {
+        let measurements = extract_corim(&load(V2_RELEASE).await)
+            .await
+            .expect("Extracted measurements");
+        assert_eq!(ids(&measurements), vec!["corim-all-sp-v1.0.55"]);
+    }
+
+    #[test]
+    fn reads_the_newest_root() {
         let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
-        for (name, data) in entries {
+        for (name, data) in [
+            ("repo/metadata/1.root.json", "one"),
+            ("repo/metadata/3.root.json", "three"),
+            ("repo/metadata/2.root.json", "two"),
+            ("repo/metadata/timestamp.json", "timestamp"),
+        ] {
             writer
-                .start_file(name, SimpleFileOptions::default())
+                .start_file(name, zip::write::SimpleFileOptions::default())
                 .expect("Started archive entry");
-            writer.write_all(&data).expect("Wrote archive entry");
+            writer
+                .write_all(data.as_bytes())
+                .expect("Wrote archive entry");
         }
-        ZipArchive::new(writer.finish().expect("Finished archive")).expect("Opened archive")
-    }
+        let archive = writer.finish().expect("Finished archive");
 
-    /// Builds an archive containing a manifest listing `targets` plus a corim
-    /// for each of them, mirroring the layout of a real release repository.
-    fn release(targets: &[&str]) -> ZipArchive<Cursor<Vec<u8>>> {
-        let mut entries = vec![(MANIFEST.to_string(), manifest(targets))];
-        entries.extend(targets.iter().map(|target| {
-            (
-                format!("repo/targets/{}", target_name(target)),
-                corim(target),
-            )
-        }));
-        archive(entries)
+        assert_eq!(repository_root(archive).expect("Read root"), b"three");
     }
 
     #[test]
-    fn extracts_every_corpus_in_the_manifest() {
-        let measurements =
-            extract_corim(&mut release(&[STAGING, PRODUCTION])).expect("Extracted measurements");
-
-        assert_eq!(
-            measurements
-                .iter()
-                .map(|c| c.id.as_str())
-                .collect::<Vec<_>>(),
-            vec![STAGING, PRODUCTION]
-        );
-    }
-
-    #[test]
-    fn skips_artifacts_that_are_not_a_corpus() {
-        let measurements = extract_corim(&mut release(&[
-            "host-1.0.67.tar.gz",
-            STAGING,
-            "trampoline-1.0.67.tar.gz",
-        ]))
-        .expect("Extracted measurements");
-
-        assert_eq!(
-            measurements
-                .iter()
-                .map(|c| c.id.as_str())
-                .collect::<Vec<_>>(),
-            vec![STAGING]
-        );
-    }
-
-    #[test]
-    fn skips_corpora_from_unknown_channels() {
-        let measurements = extract_corim(&mut release(&[
-            "measurement_corpus-dev-corim-all-sp-v1.0.67.tar.gz",
-        ]))
-        .expect("Extracted measurements");
-
-        assert!(measurements.is_empty());
-    }
-
-    #[test]
-    fn errors_when_the_manifest_is_absent() {
-        let mut archive = archive(vec![(
-            format!("repo/targets/{}", target_name(STAGING)),
-            corim(STAGING),
-        )]);
+    fn errors_when_the_root_is_absent() {
+        let archive = zip::ZipWriter::new(Cursor::new(Vec::new()))
+            .finish()
+            .expect("Finished archive");
 
         assert!(matches!(
-            extract_corim(&mut archive),
-            Err(MeasurementError::MissingManifest)
-        ));
-    }
-
-    #[test]
-    fn errors_when_a_referenced_corpus_is_absent() {
-        let mut archive = archive(vec![(MANIFEST.to_string(), manifest(&[STAGING]))]);
-
-        assert!(matches!(
-            extract_corim(&mut archive),
-            Err(MeasurementError::MissingMeasurement)
+            repository_root(archive),
+            Err(MeasurementError::MissingRoot)
         ));
     }
 }

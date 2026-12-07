@@ -60,9 +60,6 @@ progenitor = { version = "0.16.0" }
 progenitor-client = { version = "0.16.0" }
 rand = "0.10.1"
 ratatui = "0.30"
-# Transitively present via dice-verifier, which re-exports `Corim` but not the
-# builder used to construct one in tests.
-rats-corim = { git = "https://github.com/oxidecomputer/rats-corim" }
 regex = "1.12.3"
 regress = "0.11"
 reqwest = { version = "0.13", default-features = false, features = ["json", "form", "rustls"] }
@@ -90,6 +87,8 @@ tracing = "0.1.44"
 tracing-appender = "0.2.4"
 tracing-slog = { git = "https://github.com/oxidecomputer/tracing-slog", default-features = false }
 tracing-subscriber = { version = "0.3.22", features = ["env-filter", "json"] }
+tufaceous = { git = "https://github.com/oxidecomputer/tufaceous", rev = "b77fe3e0a23f4af617a23cd16a184abc9ab5ab56" }
+tufaceous-artifact = { git = "https://github.com/oxidecomputer/tufaceous", rev = "b77fe3e0a23f4af617a23cd16a184abc9ab5ab56" }
 uuid = { version = "1", features = ["serde"] }
 v-api = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.0" }
 v-api-param = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.0" }

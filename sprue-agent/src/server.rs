@@ -10,9 +10,9 @@ use reqwest::{
 };
 use sprue_sdk::{
     Client,
-    types::{Audience, ClaimExtension, TypedUuidForServerRegistrationId},
+    types::{Audience, TypedUuidForServerRegistrationId},
 };
-use sprue_svc::{SprueError, SprueService};
+use sprue_svc::{ClaimExtension, SprueError, SprueService};
 use std::{
     path::PathBuf,
     sync::{Arc, RwLock},
@@ -25,6 +25,7 @@ use tarpc::{
 };
 use tokio::sync::Semaphore;
 use tokio::time::Instant;
+use uuid::Uuid;
 
 use crate::{
     cmd::{self, BackupRequest, CheckinRequest, TokenRequest},
@@ -394,7 +395,7 @@ impl SprueService for SprueAgent {
     fn register_server(
         self,
         _context: tarpc::context::Context,
-    ) -> impl Future<Output = Result<TypedUuidForServerRegistrationId, SprueError>> {
+    ) -> impl Future<Output = Result<Uuid, SprueError>> {
         async move {
             // Registration is driven in the background. Wait until it has
             // produced a registration and report it.
@@ -405,7 +406,7 @@ impl SprueService for SprueAgent {
                 .map_err(|_| SprueError::Failure("Registration task stopped".to_string()))?
                 .clone();
             match standing {
-                Standing::Waiting(id) | Standing::Accepted(id) => Ok(id),
+                Standing::Waiting(id) | Standing::Accepted(id) => Ok(id.into()),
                 standing => Err(SprueError::NotAccepted(standing.to_string())),
             }
         }
@@ -414,11 +415,12 @@ impl SprueService for SprueAgent {
     fn get_registration_id(
         self,
         _context: tarpc::context::Context,
-    ) -> impl Future<Output = Result<TypedUuidForServerRegistrationId, SprueError>> {
+    ) -> impl Future<Output = Result<Uuid, SprueError>> {
         async move {
             let standing = self.auth.registration.standing();
             standing
                 .registration_id()
+                .map(Uuid::from)
                 .ok_or_else(|| SprueError::NotAccepted(standing.to_string()))
         }
     }

@@ -24,6 +24,7 @@ pub struct BlobPath {
 #[endpoint {
     path = "/blob/{blob}/upload/write",
     method = POST,
+    request_body_max_bytes = crate::endpoints::BLOB_UPLOAD_BODY_MAX_BYTES,
 }]
 pub async fn write_blob_upload(
     rqctx: RequestContext<ApiContext>,

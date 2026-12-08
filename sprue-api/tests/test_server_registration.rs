@@ -421,6 +421,30 @@ async fn test_token_unknown_claim_extension() {
     assert_eq!(response.status(), StatusCode::BAD_REQUEST);
 }
 
+/// A token request body larger than the default body limit is refused before
+/// anything is stored.
+#[tokio::test]
+async fn test_token_request_body_limit() {
+    let _ = tracing_subscriber::fmt::try_init();
+    let seed = SeededContext::create("token_body_limit").await.unwrap();
+    let _handle = seed.server().run();
+    let (user, services) = user_with_services(&seed, &["test"]).await;
+    let (vm, registration) = accepted_vm(&seed, &user, &services[0]).await;
+
+    let extensions = vec!["aws_principal_tags"; 16 * 1024];
+    let response = reqwest::Client::new()
+        .post(format!(
+            "{}/server/{}/oidc/token",
+            vm.client.baseurl(),
+            registration.id.0
+        ))
+        .json(&serde_json::json!({ "claim_extensions": extensions }))
+        .send()
+        .await
+        .unwrap();
+    assert!(response.status().is_client_error(), "{}", response.status());
+}
+
 /// An audience that is empty or holds whitespace is refused.
 #[tokio::test]
 async fn test_token_audience_format() {

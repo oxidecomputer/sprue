@@ -93,19 +93,18 @@ async fn test_upload_blob() {
         .client
         .register_blob()
         .server(registration.id.0)
-        .body_map(|body| body.idempotency_key(idempotency_key).size(1024))
+        .body_map(|body| body.idempotency_key(idempotency_key).size(512 * 1024))
         .send()
         .await
         .unwrap()
         .into_inner()
         .blob;
 
-    let data: Vec<anyhow::Result<Bytes>> = vec![
-        Ok(Bytes::from_static(&[3u8; 256])),
-        Ok(Bytes::from_static(&[3u8; 256])),
-        Ok(Bytes::from_static(&[3u8; 256])),
-        Ok(Bytes::from_static(&[3u8; 256])),
-    ];
+    // The upload is larger than the default body limit, which only the upload
+    // endpoint is allowed to exceed.
+    let data: Vec<anyhow::Result<Bytes>> = (0..4)
+        .map(|_| Ok(Bytes::from(vec![3u8; 128 * 1024])))
+        .collect();
     let body = reqwest::Body::wrap_stream(stream::iter(data));
 
     // Stream has junk data into the blob

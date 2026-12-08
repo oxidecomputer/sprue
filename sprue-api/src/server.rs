@@ -9,6 +9,7 @@ use std::net::SocketAddr;
 use crate::{
     context::ApiContext,
     endpoints::{
+        DEFAULT_BODY_MAX_BYTES,
         blob::{cancel_blob_upload, complete_blob_upload, reset_blob_upload, write_blob_upload},
         oidc::{prove_oidc_token_request, register_oidc_token_request},
         service::{
@@ -26,7 +27,7 @@ pub fn create_server(ctx: ApiContext, logger: Logger, port: u16) -> ServerBuilde
 
     let server =
         dropshot::ServerBuilder::new(description, ctx, logger).config(dropshot::ConfigDropshot {
-            default_request_body_max_bytes: 10 * 1024 * 1024,
+            default_request_body_max_bytes: DEFAULT_BODY_MAX_BYTES,
             bind_address: SocketAddr::from(([0, 0, 0, 0], port)),
             ..Default::default()
         });

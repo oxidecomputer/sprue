@@ -120,10 +120,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Create a new user")
     }
@@ -156,10 +157,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about(
                 "Update the permissions assigned to a given user. These replace any \
@@ -190,10 +192,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Set the contact email for a user")
     }
@@ -221,10 +224,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Add a user to a group")
     }
@@ -269,10 +273,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Link an existing login provider to this user")
     }
@@ -294,10 +299,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Add a single permission to a user")
     }
@@ -319,10 +325,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Remove a single permission from a user")
     }
@@ -363,10 +370,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Create a new api key for a user")
     }
@@ -428,10 +436,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Create a new link token for linking this provider to a different api user")
     }
@@ -508,10 +517,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Create a group")
     }
@@ -539,10 +549,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Update a group")
     }
@@ -604,10 +615,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Exchange a magic link access code for an access token")
     }
@@ -670,10 +682,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Send a new magic link authentication link")
     }
@@ -849,10 +862,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Exchange an authorization code for an access token")
     }
@@ -911,10 +925,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about(
                 "Initiate a device authorization flow by proxying the request to the\n\nupstream \
@@ -965,10 +980,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about(
                 "Exchange an OAuth device code for an access token. The client polls\n\nthis \
@@ -1039,10 +1055,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Add a Magic Link client redirect uri")
     }
@@ -1129,10 +1146,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Create a mapper")
     }
@@ -1190,10 +1208,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Add an OAuth client redirect uri")
     }
@@ -1262,10 +1281,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Answer a registration challenge with an attestation to register as a server.")
     }
@@ -1361,10 +1381,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about(
                 "Register a new blob request to upload a blob to\n\nReturns a blob instance that \
@@ -1419,10 +1440,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Report a check in of a server for aliveness checks")
     }
@@ -1456,10 +1478,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about(
                 "Register a request for a server OIDC token.\n\nThe server will be issued a \
@@ -1496,10 +1519,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about(
                 "Complete a server OIDC token request\n\nServer must provide an attestation that \
@@ -1558,10 +1582,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about("Create a new service")
     }
@@ -1628,10 +1653,11 @@ impl<T: CliConfig> Cli<T> {
                     .help("Path to a file that contains the full json body."),
             )
             .arg(
-                ::clap::Arg::new("json-body-template")
-                    .long("json-body-template")
+                ::clap::Arg::new("json-body-schema")
+                    .long("json-body-schema")
+                    .exclusive(true)
                     .action(::clap::ArgAction::SetTrue)
-                    .help("XXX"),
+                    .help("Print the schema for the JSON body and exit."),
             )
             .about(
                 "Create a new deployment for a service\n\nA deployment represents a project/silo \
@@ -1866,6 +1892,12 @@ impl<T: CliConfig> Cli<T> {
         matches: &::clap::ArgMatches,
     ) -> anyhow::Result<()> {
         let mut request = self.client.create_api_user();
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::ApiUserUpdateParamsForApiPermissions>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -1918,6 +1950,12 @@ impl<T: CliConfig> Cli<T> {
             request = request.user_id(value.clone());
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::ApiUserUpdateParamsForApiPermissions>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -1954,6 +1992,12 @@ impl<T: CliConfig> Cli<T> {
             request = request.user_id(value.clone());
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::ApiUserEmailUpdateParams>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -1988,6 +2032,11 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<types::TypedUuidForUserId>("user-id") {
             request = request.user_id(value.clone());
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config.json_body_schema::<types::AddGroupBody>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -2051,6 +2100,12 @@ impl<T: CliConfig> Cli<T> {
             request = request.user_id(value.clone());
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::ApiUserProviderLinkPayload>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -2080,6 +2135,12 @@ impl<T: CliConfig> Cli<T> {
         let mut request = self.client.add_api_user_permission();
         if let Some(value) = matches.get_one::<types::TypedUuidForUserId>("user-id") {
             request = request.user_id(value.clone());
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::ApiUserPermissionParamsForApiPermissions>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -2113,6 +2174,12 @@ impl<T: CliConfig> Cli<T> {
         let mut request = self.client.remove_api_user_permission();
         if let Some(value) = matches.get_one::<types::TypedUuidForUserId>("user-id") {
             request = request.user_id(value.clone());
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::ApiUserPermissionParamsForApiPermissions>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -2176,6 +2243,12 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<types::TypedUuidForUserId>("user-id") {
             request = request.user_id(value.clone());
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::ApiKeyCreateParamsForApiPermissions>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -2269,6 +2342,12 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<types::TypedUuidForUserId>("user-id") {
             request = request.body_map(|body| body.user_id(value.clone()))
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::ApiUserLinkRequestPayload>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -2412,6 +2491,12 @@ impl<T: CliConfig> Cli<T> {
             request = request.body_map(|body| body.name(value.clone()))
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::AccessGroupUpdateParamsForApiPermissions>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -2443,6 +2528,12 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<::std::string::String>("name") {
             request = request.body_map(|body| body.name(value.clone()))
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::AccessGroupUpdateParamsForApiPermissions>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -2534,6 +2625,12 @@ impl<T: CliConfig> Cli<T> {
             request = request.body_map(|body| body.secret(value.clone()))
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::MagicLinkExchangeRequest>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -2588,6 +2685,12 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<types::SecretString>("secret") {
             request = request.body_map(|body| body.secret(value.clone()))
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::MagicLinkSendRequest>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -2735,6 +2838,12 @@ impl<T: CliConfig> Cli<T> {
             request = request.request_idp_token(value.clone());
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::OAuthAuthzCodeExchangeBody>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -2796,6 +2905,12 @@ impl<T: CliConfig> Cli<T> {
             request = request.body_map(|body| body.scope(value.clone()))
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::DeviceAuthorizationRequest>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -2835,6 +2950,12 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<types::OAuthProviderName>("provider") {
             request = request.provider(value.clone());
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::DeviceTokenExchangeRequest>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -2953,6 +3074,12 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<::std::string::String>("redirect-uri") {
             request = request.body_map(|body| body.redirect_uri(value.clone()))
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::AddMagicLinkRedirectBody>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -3090,6 +3217,11 @@ impl<T: CliConfig> Cli<T> {
             request = request.body_map(|body| body.name(value.clone()))
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config.json_body_schema::<types::CreateMapper>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -3209,6 +3341,12 @@ impl<T: CliConfig> Cli<T> {
             request = request.body_map(|body| body.redirect_uri(value.clone()))
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::AddOAuthClientRedirectBody>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -3323,6 +3461,11 @@ impl<T: CliConfig> Cli<T> {
             matches.get_one::<types::TypedUuidForRegistrationChallengeId>("challenge")
         {
             request = request.challenge(value.clone());
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config.json_body_schema::<types::ServerAttestation>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -3463,6 +3606,11 @@ impl<T: CliConfig> Cli<T> {
             request = request.body_map(|body| body.size(value.clone()))
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config.json_body_schema::<types::RegisterBlobBody>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -3537,6 +3685,11 @@ impl<T: CliConfig> Cli<T> {
             request = request.server(value.clone());
         }
 
+        if matches.get_flag("json-body-schema") {
+            self.config.json_body_schema::<types::CheckinBody>();
+            return Ok(());
+        }
+
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
             let body_txt = std::fs::read_to_string(value)
                 .with_context(|| format!("failed to read {}", value.display()))?;
@@ -3570,6 +3723,12 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<types::TypedUuidForServerRegistrationId>("server") {
             request = request.server(value.clone());
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::OidcTokenRequestBody>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -3606,6 +3765,11 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<types::TypedUuidForServerRegistrationId>("server") {
             request = request.server(value.clone());
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config.json_body_schema::<types::OidcProveBody>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -3695,6 +3859,11 @@ impl<T: CliConfig> Cli<T> {
         let mut request = self.client.create_service();
         if let Some(value) = matches.get_one::<::std::string::String>("name") {
             request = request.body_map(|body| body.name(value.clone()))
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config.json_body_schema::<types::CreateService>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -3798,6 +3967,12 @@ impl<T: CliConfig> Cli<T> {
 
         if let Some(value) = matches.get_one::<types::TypedUuidForSiloId>("silo") {
             request = request.body_map(|body| body.silo(value.clone()))
+        }
+
+        if matches.get_flag("json-body-schema") {
+            self.config
+                .json_body_schema::<types::CreateDeploymentBody>();
+            return Ok(());
         }
 
         if let Some(value) = matches.get_one::<std::path::PathBuf>("json-body") {
@@ -3941,6 +4116,9 @@ pub trait CliConfig {
     where
         T: schemars::JsonSchema + serde::Serialize + std::fmt::Debug;
     fn list_end_error<T>(&self, value: &Error<T>)
+    where
+        T: schemars::JsonSchema + serde::Serialize + std::fmt::Debug;
+    fn json_body_schema<T>(&self)
     where
         T: schemars::JsonSchema + serde::Serialize + std::fmt::Debug;
     fn execute_jwks_json(

@@ -38,7 +38,7 @@ config = { version = "0.15", features = ["toml"] }
 const-oid = { version = "0.9.5", features = ["db"] }
 ctrlc = "3.5"
 derive_builder = "0.20.2"
-dice-verifier = { git = "https://github.com/oxidecomputer/dice-util", rev = "d7472bfa91aee859c3fe0bdc1dbb1e320285228e" }
+dice-verifier = { git = "https://github.com/oxidecomputer/dice-util", rev = "6cc078d2d084dccba3c71f299ec170df07885347" }
 dirs = "6.0.0"
 dropshot = "0.18"
 futures = "0.3.34"

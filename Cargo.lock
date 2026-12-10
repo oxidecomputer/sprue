@@ -1890,7 +1890,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e7c1832837b905bbfb5101e07cc24c8deddf52f93225eee6ead5f4d63d53ddcb"
 dependencies = [
  "const-oid 0.9.6",
- "der_derive 0.7.3",
+ "der_derive",
  "flagset",
  "pem-rfc7468 0.7.0",
  "zeroize",
@@ -1903,8 +1903,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6a996a108feb8b427a6e12fcf6af4aa83409b79d72c15337d7741368131ee004"
 dependencies = [
  "const-oid 0.10.3",
- "der_derive 0.8.0",
- "flagset",
  "pem-rfc7468 1.0.0",
  "zeroize",
 ]
@@ -1914,17 +1912,6 @@ name = "der_derive"
 version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8034092389675178f570469e6c3b0465d3d30b4505c294a6550db47f3c17ad18"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "der_derive"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "59600e2c2d636fde9b65e99cc6445ac770c63d3628195ff39932b8d6d7409903"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2013,7 +2000,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
- "x509-cert 0.2.5",
+ "x509-cert",
 ]
 
 [[package]]
@@ -3230,7 +3217,7 @@ dependencies = [
 [[package]]
 name = "hubtools"
 version = "0.4.9"
-source = "git+https://github.com/oxidecomputer/hubtools.git?rev=77009670379edd53c47c7fef140bd38cd5b9582f#77009670379edd53c47c7fef140bd38cd5b9582f"
+source = "git+https://github.com/oxidecomputer/hubtools.git?rev=87881bd389025f7c5692c0be153452c11ae3312e#87881bd389025f7c5692c0be153452c11ae3312e"
 dependencies = [
  "digest 0.11.3",
  "hex",
@@ -3238,14 +3225,14 @@ dependencies = [
  "lpc55_sign",
  "object",
  "path-slash",
- "rsa 0.10.0",
+ "rsa 0.9.10",
  "thiserror 2.0.21",
  "tlvc",
  "tlvc-text",
  "toml 1.2.3+spec-1.1.0",
- "x509-cert 0.3.1",
+ "x509-cert",
  "zerocopy",
- "zip",
+ "zip 8.6.0",
 ]
 
 [[package]]
@@ -4068,7 +4055,7 @@ dependencies = [
 [[package]]
 name = "lpc55_areas"
 version = "0.2.5"
-source = "git+https://github.com/oxidecomputer/lpc55_support?rev=7ae0afd08f62b24432de2c8e40ed0b75b444dbf7#7ae0afd08f62b24432de2c8e40ed0b75b444dbf7"
+source = "git+https://github.com/oxidecomputer/lpc55_support?rev=fc64732faf5511850b35f1734d572b9953d73374#fc64732faf5511850b35f1734d572b9953d73374"
 dependencies = [
  "bitfield",
  "clap",
@@ -4079,24 +4066,25 @@ dependencies = [
 [[package]]
 name = "lpc55_sign"
 version = "0.3.5"
-source = "git+https://github.com/oxidecomputer/lpc55_support?rev=7ae0afd08f62b24432de2c8e40ed0b75b444dbf7#7ae0afd08f62b24432de2c8e40ed0b75b444dbf7"
+source = "git+https://github.com/oxidecomputer/lpc55_support?rev=fc64732faf5511850b35f1734d572b9953d73374#fc64732faf5511850b35f1734d572b9953d73374"
 dependencies = [
  "byteorder",
- "const-oid 0.10.3",
+ "const-oid 0.9.6",
  "crc-any",
- "der 0.8.3",
+ "der 0.7.10",
  "env_logger",
  "hex",
  "log",
  "lpc55_areas",
+ "num-traits",
  "packed_struct",
- "pem-rfc7468 1.0.0",
- "rsa 0.10.0",
+ "pem-rfc7468 0.7.0",
+ "rsa 0.9.10",
  "serde",
  "serde-hex",
- "sha2 0.11.3",
+ "sha2 0.10.9",
  "thiserror 2.0.21",
- "x509-cert 0.3.1",
+ "x509-cert",
  "zerocopy",
 ]
 
@@ -4456,6 +4444,7 @@ dependencies = [
  "num-iter",
  "num-traits",
  "rand 0.8.8",
+ "serde",
  "smallvec 1.16.6",
  "zeroize",
 ]
@@ -6027,6 +6016,8 @@ dependencies = [
  "pkcs1 0.7.5",
  "pkcs8 0.10.2",
  "rand_core 0.6.4",
+ "serde",
+ "sha2 0.10.9",
  "signature 2.2.0",
  "spki 0.7.3",
  "subtle",
@@ -6048,8 +6039,6 @@ dependencies = [
  "pkcs1 0.8.0",
  "pkcs8 0.11.0",
  "rand_core 0.10.1",
- "serde",
- "serdect",
  "sha2 0.11.3",
  "signature 3.0.0",
  "spki 0.8.1",
@@ -7036,7 +7025,7 @@ dependencies = [
  "tracing-slog",
  "tracing-subscriber",
  "tufaceous",
- "tufaceous-artifact",
+ "tufaceous-artifact 0.2.0 (git+https://github.com/oxidecomputer/tufaceous?rev=e2625485caa80b0dca66678cbc4ae4a0668a7c0d)",
  "uuid",
  "v-api",
  "v-api-param",
@@ -7044,8 +7033,8 @@ dependencies = [
  "v-api-telemetry",
  "v-model",
  "vm-attest",
- "x509-cert 0.2.5",
- "zip",
+ "x509-cert",
+ "zip 9.9.0",
 ]
 
 [[package]]
@@ -7818,8 +7807,8 @@ dependencies = [
 
 [[package]]
 name = "tlvc"
-version = "0.4.2"
-source = "git+https://github.com/oxidecomputer/tlvc?rev=12f6bf8cd5b04715a9e0efefeb4c9bb4a2c0e4ca#12f6bf8cd5b04715a9e0efefeb4c9bb4a2c0e4ca"
+version = "0.4.1"
+source = "git+https://github.com/oxidecomputer/tlvc?rev=7a96eab94c8aec9120412d8601ffd68853957da3#7a96eab94c8aec9120412d8601ffd68853957da3"
 dependencies = [
  "crc",
  "thiserror 2.0.21",
@@ -7830,7 +7819,7 @@ dependencies = [
 [[package]]
 name = "tlvc-text"
 version = "0.4.0"
-source = "git+https://github.com/oxidecomputer/tlvc?rev=12f6bf8cd5b04715a9e0efefeb4c9bb4a2c0e4ca#12f6bf8cd5b04715a9e0efefeb4c9bb4a2c0e4ca"
+source = "git+https://github.com/oxidecomputer/tlvc?rev=7a96eab94c8aec9120412d8601ffd68853957da3#7a96eab94c8aec9120412d8601ffd68853957da3"
 dependencies = [
  "ron 0.8.1",
  "serde",
@@ -8236,7 +8225,7 @@ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 [[package]]
 name = "tufaceous"
 version = "0.2.0"
-source = "git+https://github.com/oxidecomputer/tufaceous?rev=e2625485caa80b0dca66678cbc4ae4a0668a7c0d#e2625485caa80b0dca66678cbc4ae4a0668a7c0d"
+source = "git+https://github.com/oxidecomputer/tufaceous?rev=b77fe3e0a23f4af617a23cd16a184abc9ab5ab56#b77fe3e0a23f4af617a23cd16a184abc9ab5ab56"
 dependencies = [
  "atomicwrites",
  "aws-lc-rs",
@@ -8263,7 +8252,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tough",
- "tufaceous-artifact",
+ "tufaceous-artifact 0.2.0 (git+https://github.com/oxidecomputer/tufaceous?rev=b77fe3e0a23f4af617a23cd16a184abc9ab5ab56)",
  "tufaceous-brand-metadata",
  "url",
 ]
@@ -8271,7 +8260,7 @@ dependencies = [
 [[package]]
 name = "tufaceous-artifact"
 version = "0.2.0"
-source = "git+https://github.com/oxidecomputer/tufaceous?rev=e2625485caa80b0dca66678cbc4ae4a0668a7c0d#e2625485caa80b0dca66678cbc4ae4a0668a7c0d"
+source = "git+https://github.com/oxidecomputer/tufaceous?rev=b77fe3e0a23f4af617a23cd16a184abc9ab5ab56#b77fe3e0a23f4af617a23cd16a184abc9ab5ab56"
 dependencies = [
  "byte-wrapper",
  "daft",
@@ -8282,14 +8271,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "tufaceous-brand-metadata"
+name = "tufaceous-artifact"
 version = "0.2.0"
 source = "git+https://github.com/oxidecomputer/tufaceous?rev=e2625485caa80b0dca66678cbc4ae4a0668a7c0d#e2625485caa80b0dca66678cbc4ae4a0668a7c0d"
+dependencies = [
+ "byte-wrapper",
+ "daft",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "tufaceous-brand-metadata"
+version = "0.2.0"
+source = "git+https://github.com/oxidecomputer/tufaceous?rev=b77fe3e0a23f4af617a23cd16a184abc9ab5ab56#b77fe3e0a23f4af617a23cd16a184abc9ab5ab56"
 dependencies = [
  "serde",
  "serde_json",
  "tar",
- "tufaceous-artifact",
+ "tufaceous-artifact 0.2.0 (git+https://github.com/oxidecomputer/tufaceous?rev=b77fe3e0a23f4af617a23cd16a184abc9ab5ab56)",
 ]
 
 [[package]]
@@ -8303,6 +8304,12 @@ name = "typed-path"
 version = "0.9.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "82205ffd44a9697e34fc145491aa47310f9871540bb7909eaa9365e0a9a46607"
+
+[[package]]
+name = "typed-path"
+version = "0.12.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "54ec2755506471f54baf5e4bb5499d8e510cc1caf271270e778a736bd2d7336c"
 
 [[package]]
 name = "typed-path"
@@ -8746,7 +8753,7 @@ dependencies = [
  "sha2 0.10.9",
  "thiserror 2.0.21",
  "uuid",
- "x509-cert 0.2.5",
+ "x509-cert",
 ]
 
 [[package]]
@@ -9348,18 +9355,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "x509-cert"
-version = "0.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e9f58ad685a2945c7c063f5d69b5c27105d75bb85c740380d8fc64e79a098417"
-dependencies = [
- "const-oid 0.10.3",
- "der 0.8.3",
- "spki 0.8.1",
- "tls_codec",
-]
-
-[[package]]
 name = "xattr"
 version = "1.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9546,6 +9541,19 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "zip"
+version = "8.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2d04a6b5381502aa6087c94c669499eb1602eb9c5e8198e534de571f7154809b"
+dependencies = [
+ "bzip2",
+ "crc32fast",
+ "indexmap 2.14.2",
+ "memchr",
+ "typed-path 0.12.4",
 ]
 
 [[package]]

@@ -10,7 +10,7 @@ version = "0.4.2"
 [workspace.dependencies]
 anyhow = "1.0.105"
 async-trait = "0.1.92"
-attest-data = { git = "https://github.com/oxidecomputer/dice-util", rev = "d7472bfa91aee859c3fe0bdc1dbb1e320285228e" }
+attest-data = { git = "https://github.com/oxidecomputer/dice-util", rev = "6cc078d2d084dccba3c71f299ec170df07885347" }
 aws-config = { version = "1.10", features = ["behavior-version-latest"] }
 aws-credential-types = "1.3"
 # The default features of the AWS SDK crates enable the legacy `rustls` feature, which pins

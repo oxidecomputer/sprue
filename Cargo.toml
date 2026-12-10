@@ -87,7 +87,7 @@ tracing = "0.1.44"
 tracing-appender = "0.2.4"
 tracing-slog = { git = "https://github.com/oxidecomputer/tracing-slog", default-features = false }
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
-tufaceous = { git = "https://github.com/oxidecomputer/tufaceous", rev = "e2625485caa80b0dca66678cbc4ae4a0668a7c0d" }
+tufaceous = { git = "https://github.com/oxidecomputer/tufaceous", rev = "b77fe3e0a23f4af617a23cd16a184abc9ab5ab56" }
 tufaceous-artifact = { git = "https://github.com/oxidecomputer/tufaceous", rev = "e2625485caa80b0dca66678cbc4ae4a0668a7c0d" }
 uuid = { version = "1.29.3", features = ["serde"] }
 v-api = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }

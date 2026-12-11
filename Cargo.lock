@@ -7042,7 +7042,7 @@ dependencies = [
  "v-api-param",
  "v-api-permission-derive",
  "v-api-telemetry",
- "v-model",
+ "v-model 0.7.1 (git+https://github.com/oxidecomputer/v-api?rev=a5c2fcffa1ca89b020b9615f019db10f52228e41)",
  "vm-attest",
  "x509-cert 0.2.5",
  "zip",
@@ -7096,7 +7096,7 @@ dependencies = [
  "tokio",
  "tracing",
  "uuid",
- "v-model",
+ "v-model 0.7.1 (git+https://github.com/oxidecomputer/v-api?rev=a5c2fcffa1ca89b020b9615f019db10f52228e41)",
 ]
 
 [[package]]
@@ -8612,7 +8612,7 @@ dependencies = [
  "uuid",
  "v-api-param",
  "v-api-permission-derive",
- "v-model",
+ "v-model 0.7.1 (git+https://github.com/oxidecomputer/v-api?rev=v0.7.1)",
  "yup-oauth2",
 ]
 
@@ -8673,6 +8673,29 @@ dependencies = [
  "serde_json",
  "serde_urlencoded",
  "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "v-model"
+version = "0.7.1"
+source = "git+https://github.com/oxidecomputer/v-api?rev=a5c2fcffa1ca89b020b9615f019db10f52228e41#a5c2fcffa1ca89b020b9615f019db10f52228e41"
+dependencies = [
+ "async-bb8-diesel",
+ "async-trait",
+ "base64 0.23.1",
+ "bb8",
+ "chrono",
+ "diesel",
+ "diesel_migrations",
+ "newtype-uuid",
+ "partial-struct",
+ "schemars 0.8.22",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tracing",
+ "url",
  "uuid",
 ]
 

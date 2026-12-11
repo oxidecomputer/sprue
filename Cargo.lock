@@ -8640,7 +8640,7 @@ dependencies = [
 [[package]]
 name = "v-api-telemetry"
 version = "0.7.1"
-source = "git+https://github.com/oxidecomputer/v-api?rev=v0.7.1#4ef510fdfff0b8d4f1c654efaaa9a8d01719b2c9"
+source = "git+https://github.com/oxidecomputer/v-api?rev=a5c2fcffa1ca89b020b9615f019db10f52228e41#a5c2fcffa1ca89b020b9615f019db10f52228e41"
 dependencies = [
  "opentelemetry 0.33.1",
  "opentelemetry-appender-tracing",

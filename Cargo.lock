@@ -7040,7 +7040,7 @@ dependencies = [
  "uuid",
  "v-api",
  "v-api-param",
- "v-api-permission-derive",
+ "v-api-permission-derive 0.7.1 (git+https://github.com/oxidecomputer/v-api?rev=a5c2fcffa1ca89b020b9615f019db10f52228e41)",
  "v-api-telemetry",
  "v-model",
  "vm-attest",
@@ -8611,7 +8611,7 @@ dependencies = [
  "url",
  "uuid",
  "v-api-param",
- "v-api-permission-derive",
+ "v-api-permission-derive 0.7.1 (git+https://github.com/oxidecomputer/v-api?rev=v0.7.1)",
  "v-model",
  "yup-oauth2",
 ]
@@ -8624,6 +8624,17 @@ dependencies = [
  "secrecy",
  "serde",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "v-api-permission-derive"
+version = "0.7.1"
+source = "git+https://github.com/oxidecomputer/v-api?rev=a5c2fcffa1ca89b020b9615f019db10f52228e41#a5c2fcffa1ca89b020b9615f019db10f52228e41"
+dependencies = [
+ "heck",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]

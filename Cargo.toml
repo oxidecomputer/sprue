@@ -92,7 +92,7 @@ tufaceous-artifact = { git = "https://github.com/oxidecomputer/tufaceous", rev =
 uuid = { version = "1.29.3", features = ["serde"] }
 v-api = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }
 v-api-param = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }
-v-api-permission-derive = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }
+v-api-permission-derive = { git = "https://github.com/oxidecomputer/v-api", rev = "a5c2fcffa1ca89b020b9615f019db10f52228e41" }
 v-api-telemetry = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1", features = ["otel"] }
 v-cli-sdk = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }
 v-model = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }

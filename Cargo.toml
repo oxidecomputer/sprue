@@ -93,7 +93,7 @@ uuid = { version = "1.29.3", features = ["serde"] }
 v-api = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }
 v-api-param = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }
 v-api-permission-derive = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }
-v-api-telemetry = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1", features = ["otel"] }
+v-api-telemetry = { git = "https://github.com/oxidecomputer/v-api", rev = "a5c2fcffa1ca89b020b9615f019db10f52228e41", features = ["otel"] }
 v-cli-sdk = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }
 v-model = { git = "https://github.com/oxidecomputer/v-api", rev = "v0.7.1" }
 vm-attest = { git = "https://github.com/oxidecomputer/vm-attest", rev = "ef821ea699c63154b04cbea90861981f92a601c2" }

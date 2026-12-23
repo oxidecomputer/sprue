@@ -7039,7 +7039,7 @@ dependencies = [
  "tufaceous-artifact",
  "uuid",
  "v-api",
- "v-api-param",
+ "v-api-param 0.8.0",
  "v-api-permission-derive",
  "v-api-telemetry",
  "v-model",
@@ -8610,7 +8610,7 @@ dependencies = [
  "tracing",
  "url",
  "uuid",
- "v-api-param",
+ "v-api-param 0.7.1",
  "v-api-permission-derive",
  "v-model",
  "yup-oauth2",
@@ -8620,6 +8620,16 @@ dependencies = [
 name = "v-api-param"
 version = "0.7.1"
 source = "git+https://github.com/oxidecomputer/v-api?rev=v0.7.1#4ef510fdfff0b8d4f1c654efaaa9a8d01719b2c9"
+dependencies = [
+ "secrecy",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "v-api-param"
+version = "0.8.0"
+source = "git+https://github.com/oxidecomputer/v-api?rev=cfe6dddf87d5908b569ce6e2715c1652b9f1d90e#cfe6dddf87d5908b569ce6e2715c1652b9f1d90e"
 dependencies = [
  "secrecy",
  "serde",
